@@ -1,0 +1,10 @@
+# ChallengeHub keeps its own numeric tracker_users.id as the application data owner.
+# The BIGINT user_id columns in existing tables reference that internal account,
+# not Hatchable's opaque TEXT auth user ID. Every API query must continue to
+# scope reads/writes by the authenticated tracker_users.id. Do not attach
+# Hatchable own-row policies to these legacy columns without a dedicated mapping migration.
+
+[auth]
+enabled = true
+providers = ["email"]
+hosted_login = false

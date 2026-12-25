@@ -1,0 +1,93 @@
+/* ChallengeHub Notes workspace — isolated styles so the tracker layout remains stable. */
+.notes-workspace {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  overflow: auto;
+  padding: 24px clamp(14px, 3vw, 42px) 40px;
+  color: var(--text, #eef3fb);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(72, 121, 190, .22), transparent 38%),
+    radial-gradient(ellipse at 90% 85%, rgba(35, 163, 151, .12), transparent 36%),
+    #080e18;
+}
+body.notes-mode-active { overflow: hidden; }
+.notes-topbar { max-width: 1480px; margin: 0 auto 22px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.notes-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+.notes-brand-mark { width:48px; height:48px; display:grid; place-items:center; flex:none; border:1px solid rgba(190,220,255,.24); border-radius:16px; color:#e7f2ff; font:700 1.25rem 'Manrope',sans-serif; background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.035)); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 30px rgba(0,0,0,.2); backdrop-filter:blur(18px); }
+.notes-brand h1 { margin:0; font:700 clamp(1.35rem,3vw,1.9rem) 'Manrope',sans-serif; letter-spacing:-.045em; }
+.notes-brand p { margin:3px 0 0; color:var(--text-dim,#94a3b8); font-size:.78rem; }
+.notes-layout { max-width:1480px; margin:0 auto; display:grid; grid-template-columns:minmax(290px,370px) minmax(0,1fr); gap:18px; align-items:start; }
+.glass-surface { border:1px solid rgba(215,231,255,.12); border-radius:22px; background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025)); box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 20px 60px rgba(0,0,0,.2); backdrop-filter:blur(24px) saturate(145%); -webkit-backdrop-filter:blur(24px) saturate(145%); }
+.notes-sidebar { padding:18px; min-width:0; }
+.notes-calendar-head,.notes-list-head,.notes-editor-head,.notes-tasks-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.notes-calendar-head h2,.notes-editor-head h2 { margin:2px 0 0; font:700 1.08rem 'Manrope',sans-serif; letter-spacing:-.025em; }
+.notes-month-actions { display:flex; gap:6px; }
+.notes-calendar-weekdays,.notes-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.notes-calendar-weekdays { margin:18px 0 7px; }
+.notes-calendar-weekdays span { text-align:center; color:var(--text-dim,#94a3b8); font-size:.64rem; font-weight:700; letter-spacing:.04em; }
+.notes-calendar-day,.notes-calendar-spacer { min-width:0; aspect-ratio:1; }
+.notes-calendar-day { position:relative; border:1px solid transparent; border-radius:11px; background:rgba(255,255,255,.035); color:var(--text,#eef3fb); font:600 .76rem 'IBM Plex Mono',monospace; cursor:pointer; transition:background .18s,border-color .18s,transform .18s; }
+.notes-calendar-day:hover { border-color:rgba(180,215,255,.28); background:rgba(255,255,255,.10); transform:translateY(-1px); }
+.notes-calendar-day.is-today { border-color:rgba(116,185,255,.48); }
+.notes-calendar-day.is-selected { color:#f7fbff; border-color:rgba(142,201,255,.72); background:linear-gradient(145deg,rgba(83,158,240,.34),rgba(56,107,177,.16)); box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 18px rgba(56,130,210,.15); }
+.notes-calendar-day.has-notes::after { content:""; position:absolute; width:4px; height:4px; left:calc(50% - 2px); bottom:4px; border-radius:50%; background:#83d8c6; box-shadow:0 0 8px rgba(131,216,198,.65); }
+.notes-selected-date { display:grid; gap:3px; margin:16px 0 18px; padding:12px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.07); }
+.notes-selected-date strong { font:700 .9rem 'Manrope',sans-serif; }
+.notes-selected-date > span:last-child { color:var(--text-dim,#94a3b8); font-size:.7rem; }
+.notes-list-head { margin:0 0 10px; }
+.notes-list-head h3,.notes-tasks-head h3 { margin:2px 0 0; font:700 .95rem 'Manrope',sans-serif; }
+.notes-search-label { display:block; margin:10px 0 5px; color:var(--text-dim,#94a3b8); font-size:.68rem; font-weight:600; }
+.notes-list { display:grid; gap:7px; margin-top:10px; max-height:380px; overflow:auto; }
+.notes-list-item { display:grid; gap:5px; width:100%; padding:11px 12px; text-align:left; color:var(--text,#eef3fb); border:1px solid rgba(255,255,255,.075); border-radius:13px; background:rgba(255,255,255,.035); cursor:pointer; transition:background .18s,border-color .18s; }
+.notes-list-item:hover,.notes-list-item.is-active { border-color:rgba(133,188,245,.36); background:rgba(104,159,221,.12); }
+.notes-list-item strong { font-size:.78rem; font-weight:700; }
+.notes-list-item span { overflow:hidden; color:var(--text-dim,#94a3b8); font-size:.68rem; line-height:1.45; }
+.notes-list-item small { color:#8fcbbd; font-size:.62rem; }
+.notes-empty { margin:10px 0; color:var(--text-dim,#94a3b8); font-size:.75rem; line-height:1.55; }
+.notes-editor { min-width:0; padding:clamp(16px,2.4vw,28px); }
+.notes-editor-head { margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,.09); }
+.notes-editor-head h2 { font-size:1.25rem; }
+.notes-save-status { margin:5px 0 0; color:var(--text-dim,#94a3b8); font-size:.68rem; }
+.notes-form { display:grid; gap:16px; }
+.notes-title-input { min-height:46px; font:700 1rem 'Manrope',sans-serif; }
+.notes-content-input { min-height:360px; resize:vertical; line-height:1.75; font-size:.88rem; padding:16px; }
+.notes-tasks-section { padding:17px; border:1px solid rgba(255,255,255,.09); border-radius:17px; background:rgba(255,255,255,.025); }
+.notes-tasks-head { margin-bottom:12px; }
+.notes-task-toolbar { display:flex; align-items:center; gap:10px; max-width:380px; margin:0 0 12px; }
+.notes-task-toolbar label { flex:none; color:var(--text-dim,#94a3b8); font-size:.68rem; }
+.notes-task-toolbar .input { padding:7px 9px; font-size:.72rem; }
+.notes-tasks-list { display:grid; gap:8px; }
+.notes-task-row { display:grid; grid-template-columns:22px minmax(120px,1fr) minmax(112px,150px) minmax(100px,140px) 28px; gap:8px; align-items:center; padding:8px; border:1px solid rgba(255,255,255,.07); border-radius:12px; background:rgba(255,255,255,.035); }
+.notes-task-check { width:17px; height:17px; accent-color:#79c8b6; cursor:pointer; }
+.notes-task-text,.notes-task-priority,.notes-task-custom { min-width:0; padding:7px 9px; font-size:.72rem; }
+.notes-task-row.is-complete .notes-task-text { color:var(--text-dim,#94a3b8); text-decoration:line-through; }
+.notes-task-remove { width:26px; height:26px; border:0; border-radius:8px; color:#f5a4a4; background:rgba(245,100,100,.08); cursor:pointer; font-size:1.1rem; }
+.notes-task-remove:hover { background:rgba(245,100,100,.18); }
+.notes-editor-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.notes-dirty-hint { color:#91cdbf; font-size:.7rem; }
+.notes-dirty-hint.is-dirty { color:#f4c77b; }
+.notes-workspace .input { border-color:rgba(207,225,250,.13); background:rgba(4,10,19,.42); }
+.notes-workspace .input:focus { border-color:rgba(130,190,250,.65); box-shadow:0 0 0 3px rgba(89,153,220,.15); }
+@media(max-width:920px) { .notes-layout { grid-template-columns:1fr; } .notes-list { max-height:240px; } .notes-content-input { min-height:280px; } }
+@media(max-width:600px) {
+  .notes-workspace { padding:12px 10px 24px; }
+  .notes-topbar { align-items:flex-start; flex-direction:column; }
+  .notes-topbar > button { width:100%; }
+  .notes-sidebar,.notes-editor { padding:14px; border-radius:17px; }
+  .notes-task-row { grid-template-columns:22px minmax(0,1fr) 28px; }
+  .notes-task-text { grid-column:2; }
+  .notes-task-priority { grid-column:2; }
+  .notes-task-custom { grid-column:2; }
+  .notes-task-remove { grid-column:3; grid-row:1; }
+  .notes-task-check { grid-column:1; grid-row:1; }
+  .notes-editor-actions { align-items:stretch; flex-direction:column; }
+  .notes-editor-actions .btn { width:100%; }
+  .notes-task-toolbar { max-width:none; }
+}
+@supports not ((backdrop-filter: blur(1px))) {
+  .glass-surface { background:rgba(13,20,32,.96); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .notes-calendar-day,.notes-list-item { transition:none; }
+}

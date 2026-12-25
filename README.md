@@ -35,10 +35,17 @@ seed.sql      Minimal starter/demo data
 4. Never commit real credentials, session tokens, private keys, production user data, or local environment files.
 5. Validate changes in a non-production environment before any deployment.
 
-## Security
+## Engineering documentation
 
-See [SECURITY.md](SECURITY.md) for reporting and handling security issues. Security controls are not a guarantee of immunity from vulnerabilities; independent testing is still required.
+- [Architecture overview](docs/architecture/overview.md)
+- [Security review notes](docs/security/security-review.md)
+- [Database migration guide](docs/development/database-migrations.md)
+- [Source provenance](docs/development/source-provenance.md)
+- [Contribution guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+
+Security controls are not a guarantee of immunity from vulnerabilities; independent testing is still required.
 
 ## Source provenance
 
-The application source was read from the Hatchable project at V24. The platform-generated `AGENTS.md` manifest is intentionally excluded. This repository does not contain production database contents or user account records.
+The application source was read from the Hatchable project at V24. The platform-generated `AGENTS.md` manifest is intentionally excluded. This repository does not contain production database contents or user account records. Migration 0017 has been redacted to remove a personal owner email; see the migration guide before replaying migrations.

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()" />
+  <meta name="theme-color" content="#0b1726" />
+  <meta name="description" content="Create personal challenges, track daily progress, build streaks, earn achievements and organise your day with private notes." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>Evolvix · Your Challenges. Your Rules.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/notes.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Loading Gate -->
+  <div id="bootLoader" class="auth-gate">
+    <div class="alta-grid-bg" aria-hidden="true"></div>
+    <div class="auth-gate-card" style="text-align:center; padding: 36px 28px;">
+      <div class="c-badge" style="margin: 0 auto 14px;">E</div>
+      <p class="subtitle" style="margin: 0;">Verifying secure session...</p>
+    </div>
+  </div>
+
+  <!-- MANDATORY LOGIN GATE (shown whenever unauthenticated) -->
+  <main id="authGateScreen" class="auth-gate hidden" aria-label="Sign in required">
+    <div class="alta-grid-bg" aria-hidden="true"></div>
+    <div class="auth-gate-card">
+      <div class="auth-gate-brand">
+        <div class="c-badge" aria-hidden="true">E</div>
+        <div>
+          <h1>Evolvix</h1>
+          <p class="subtitle">Your Challenges. Your Rules. Your Evolution.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" id="authMainTabs" role="tablist">
+        <button class="auth-tab active" data-gate-tab="signin" id="gateTabSignIn" type="button">Sign In</button>
+        <button class="auth-tab" data-gate-tab="signup" id="gateTabSignUp" type="button">Sign Up</button>
+      </div>
+
+      <!-- Sign In -->
+      <form id="gateLoginForm" class="editor-form">
+        <div class="field">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="input" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="field hidden" id="loginCodeField">
+          <label for="loginVerificationCode">Email verification code</label>
+          <input type="text" id="loginVerificationCode" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code" />
+          <p class="muted-text">We sent a one-time code to your email. It expires shortly.</p>
+        </div>
+        <div class="field">
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="loginPassword">Password</label>
+            <button type="button" class="link-btn" id="openForgotBtn">Forgot password?</button>
+          </div>
+          <input type="password" id="loginPassword" class="input" placeholder="Enter your password" required autocomplete="current-password" />
+        </div>
+        <p class="form-error hidden" id="gateLoginError"></p>
+        <button type="submit" class="btn btn-primary" id="gateLoginSubmitBtn">Sign In</button>
+      </form>
+
+      <!-- Sign Up -->
+      <form id="gateSignUpForm" class="editor-form hidden">
+        <div class="field">
+          <label for="signupName">Full Name</label>
+          <input type="text" id="signupName" class="input" maxlength="60" placeholder="e.g. Aarav Sharma" required />
+        </div>
+        <div class="field">
+          <label for="signupUsername">Username <span class="muted-inline">(optional — we'll create one)</span></label>
+          <input type="text" id="signupUsername" class="input" maxlength="32" placeholder="e.g. aarav_s" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email Address</label>
+          <input type="email" id="signupEmail" class="input" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="field hidden" id="signupCodeField">
+          <label for="signupVerificationCode">Email verification code</label>
+          <input type="text" id="signupVerificationCode" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code" />
+          <p class="muted-text">We sent a one-time code to your email. Enter it to verify ownership.</p>
+        </div>
+        <div class="field">
+        </div>
+        <div class="field">
+          <label for="signupOrganization">College / Organization <span class="muted-inline">(optional)</span></label>
+          <input type="text" id="signupOrganization" class="input" maxlength="120" placeholder="Your college, school, or organization" />
+        </div>
+        <div class="field">
+          <label for="signupRollNo">Organization / Student ID <span class="muted-inline">(optional)</span></label>
+          <input type="text" id="signupRollNo" class="input" maxlength="32" placeholder="Optional" />
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="signupPassword">Password <span class="muted-inline">(min 8 characters)</span></label>
+            <button type="button" class="link-btn" data-toggle-password="signupPassword">Show</button>
+          </div>
+          <input type="password" id="signupPassword" class="input" minlength="8" maxlength="128" placeholder="Create a strong password" required autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="signupConfirmPassword">Confirm Password</label>
+            <button type="button" class="link-btn" data-toggle-password="signupConfirmPassword">Show</button>
+          </div>
+          <input type="password" id="signupConfirmPassword" class="input" minlength="8" maxlength="128" placeholder="Enter the same password again" required autocomplete="new-password" />
+        </div>
+        <p class="form-error hidden" id="gateSignUpError"></p>
+        <button type="submit" class="btn btn-primary" id="gateSignUpSubmitBtn">Create Account</button>
+      </form>
+
+      <!-- Forgot Password -->
+      <form id="gateForgotForm" class="editor-form hidden">
+        <div class="auth-subview-header">
+          <h2>Reset your password</h2>
+          <p class="muted-text" style="margin: 4px 0 0;">Enter your registered email address. If it matches an account, we'll send a single-use reset link valid for 20 minutes.</p>
+        </div>
+        <div class="field">
+          <label for="forgotEmail">Registered Email Address</label>
+          <input type="email" id="forgotEmail" class="input" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <p class="form-error hidden" id="gateForgotError"></p>
+        <p class="form-success hidden" id="gateForgotSuccess"></p>
+        <button type="submit" class="btn btn-primary" id="gateForgotSubmitBtn">Send Reset Link</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="backToSignInFromForgot">← Back to Sign In</button>
+      </form>
+
+      <!-- Set New Password (opened via ?reset_token=...) -->
+      <form id="gateResetForm" class="editor-form hidden">
+        <div class="auth-subview-header">
+          <h2>Set a new password</h2>
+          <p class="muted-text" style="margin: 4px 0 0;">Choose a strong new password (8+ characters). Saving will sign out all previous sessions.</p>
+        </div>
+        <div class="field">
+          <label for="resetNewPassword">New Password</label>
+          <input type="password" id="resetNewPassword" class="input" minlength="8" maxlength="128" placeholder="At least 8 characters" required autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="resetConfirmPassword">Confirm New Password</label>
+          <input type="password" id="resetConfirmPassword" class="input" minlength="8" maxlength="128" placeholder="Re-enter your new password" required autocomplete="new-password" />
+        </div>
+        <p class="form-error hidden" id="gateResetError"></p>
+        <p class="form-success hidden" id="gateResetSuccess"></p>
+        <button type="submit" class="btn btn-primary" id="gateResetSubmitBtn">Update Password</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="backToSignInFromReset">← Back to Sign In</button>
+      </form>
+
+      <!-- Scoped One-Time Legacy Account Activation (hidden from main tabs) -->
+      <form id="gateClaimForm" class="editor-form hidden">
+        <div class="auth-subview-header">
+          <h2>Activate legacy account</h2>
+          <p class="muted-text" style="margin: 4px 0 0;">
+            Only for accounts created before email login. Bind your email and password once to lock and activate it while keeping existing days intact.
+          </p>
+        </div>
+        <div class="field">
+          <label for="claimUsername">Existing Username</label>
+          <input type="text" id="claimUsername" class="input" placeholder="e.g. huzaifa" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="claimEmail">Your Email Address</label>
+          <input type="email" id="claimEmail" class="input" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="claimPassword">New Password <span class="muted-inline">(min 8 characters)</span></label>
+          <input type="password" id="claimPassword" class="input" minlength="8" maxlength="128" placeholder="Set your permanent password" required autocomplete="new-password" />
+        </div>
+        <p class="form-error hidden" id="gateClaimError"></p>
+        <button type="submit" class="btn btn-primary" id="gateClaimSubmitBtn">Activate & Sign In</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="backToSignInFromClaim">← Back to Sign In</button>
+      </form>
+
+      <div class="auth-gate-footer">
+        <p style="margin: 0;">Sessions are stored in secure HTTP-only server cookies. No profile switching allowed.</p>
+        <div class="auth-subtle-links" id="authLegacyLinkRow">
+          <button type="button" class="link-btn-muted" id="openClaimLink">Legacy account? Activate old profile</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- AUTHENTICATED APP SHELL -->
+  <section id="onboardingScreen" class="onboarding-screen hidden" aria-label="Create your first challenge">
+    <div class="onboarding-card">
+      <div class="onboarding-topline"><div class="onboarding-kicker">YOUR NEXT CHAPTER STARTS HERE</div><button type="button" id="onboardingLogoutBtn" class="link-btn">Sign out</button></div>
+      <h1>What would you like to improve?</h1>
+      <p class="muted-text">Create a challenge that belongs to your goal. You can explore other communities later.</p>
+      <form id="onboardingForm" class="editor-form">
+        <div class="field">
+          <label for="onboardCategory">1. Choose your main category</label>
+          <select id="onboardCategory" class="input" required>
+            <option value="">Select a category</option>
+            <option>Programming & DSA</option><option>Web Development</option><option>AI & Machine Learning</option><option>Cybersecurity</option><option>Mathematics</option><option>Reading & Learning</option><option>Writing & Journaling</option><option>Communication & English</option><option>Language Learning</option><option>Art & Drawing</option><option>Music & Instruments</option><option>Video Editing & Content Creation</option><option>Fitness & Exercise</option><option>Yoga & Mindfulness</option><option>Productivity & Time Management</option><option>Business & Entrepreneurship</option><option>Personal Finance</option><option>Critical Thinking & Problem Solving</option><option>Science & Research</option><option>Personal Development</option><option>Personal Goals & Habits</option><option value="Customize Your Category">Customize Your Category</option>
+          </select>
+        </div>
+        <div class="field hidden" id="customCategoryWrap">
+          <label for="onboardCustomCategory">Your category name</label>
+          <input id="onboardCustomCategory" class="input" maxlength="60" placeholder="e.g. Photography" />
+          <p class="field-hint">Custom categories are private for now; public category discovery remains available.</p>
+        </div>
+        <div class="field">
+          <label for="onboardSubcategory">2. Choose a subcategory <span class="muted-inline">(optional)</span></label>
+          <select id="onboardSubcategory" class="input">
+            <option value="">Choose a subcategory</option>
+            <option value="__custom__">+ Add my own subcategory</option>
+          </select>
+        </div>
+        <div class="field hidden" id="customSubcategoryWrap">
+          <label for="onboardCustomSubcategory">Your subcategory</label>
+          <input id="onboardCustomSubcategory" class="input" maxlength="80" placeholder="Enter your own subcategory" />
+        </div>
+        <div class="field">
+          <label for="onboardChallengeName">3. Give your challenge a name</label>
+          <input id="onboardChallengeName" class="input" maxlength="100" required placeholder="e.g. 30 Days of Consistent Coding" />
+          <div id="challengeSuggestions" class="suggestion-chips"></div>
+        </div>
+        <div class="field">
+          <label for="onboardDuration">4. How long will you commit?</label>
+          <select id="onboardDuration" class="input" required>
+            <option value="">Choose duration</option>
+            <option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="21">21 days</option><option value="30">30 days</option><option value="45">45 days</option><option value="60">60 days</option><option value="75">75 days</option><option value="90">90 days</option><option value="100">100 days</option><option value="111">111 days</option><option value="120">120 days</option><option value="150">150 days</option><option value="180">180 days</option><option value="200">200 days</option><option value="240">240 days</option><option value="270">270 days</option><option value="300">300 days</option><option value="330">330 days</option><option value="365">365 days</option>
+          </select>
+        </div>
+        <div class="field hidden" id="onboardStartDateWrap">
+          <label for="onboardStartDate">5. Choose your start date</label>
+          <input type="date" id="onboardStartDate" class="input" />
+          <p class="field-hint">Private challenges can use a custom start date for your own timeline. Public challenges start today so leaderboard comparisons stay fair.</p>
+        </div>
+        <div class="field">
+          <label>6. Challenge visibility</label>
+          <div class="visibility-options">
+            <label><input type="radio" name="onboardVisibility" value="public" checked /> <span><strong>Public</strong><small>Join the matching category + duration leaderboard.</small></span></label>
+            <label><input type="radio" name="onboardVisibility" value="private" /> <span><strong>Private</strong><small>Your challenge details stay hidden from public leaderboards.</small></span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="onboardMotivation">7. What's your reason? <span class="muted-inline">(optional)</span></label>
+          <select id="onboardMotivation" class="input">
+            <option value="">Choose what motivates you</option>
+            <option>Build a consistent habit</option><option>Learn a new skill</option><option>Improve performance</option><option>Compete with others</option><option>Achieve a personal goal</option><option>Challenge myself</option>
+          </select>
+        </div>
+        <p class="form-error hidden" id="onboardingError"></p>
+        <button type="submit" class="btn btn-primary" id="onboardingSubmit">Create My Challenge →</button>
+      </form>
+    </div>
+  </section>
+  <div id="badgeCelebration" class="badge-celebration hidden" role="dialog" aria-modal="true" aria-labelledby="badgeCelebrationTitle">
+    <div class="badge-celebration-card">
+      <button type="button" id="closeBadgeCelebration" class="badge-close" aria-label="Close achievement">×</button>
+      <div class="badge-celebration-glow">🏆</div>
+      <span class="section-eyebrow">MILESTONE UNLOCKED</span>
+      <h2 id="badgeCelebrationTitle">You did it!</h2>
+      <p id="badgeCelebrationMessage"></p>
+      <div id="badgeCelebrationNext" class="badge-next-hint"></div>
+      <div class="badge-next-progress"><span id="badgeCelebrationProgressFill"></span></div>
+      <label class="badge-sound-toggle"><input type="checkbox" id="badgeSoundToggle" /> Play a short celebration sound</label>
+      <button type="button" id="continueBadgeCelebration" class="btn btn-primary">Keep Going →</button>
+    </div>
+  </div>
+  <div id="appShell" class="app-shell hidden">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="c-badge" aria-hidden="true">E</div>
+        <div>
+          <h1 id="challengeTitle">Your Challenge</h1>
+          <p class="subtitle" id="challengeSubtitle">Make progress, one day at a time.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="user-pill user-pill-static" id="currentUserBadge">
+          <span class="user-avatar" id="currentUserAvatar">?</span>
+          <span class="user-meta">
+            <span class="user-name-row">
+              <span class="user-name" id="currentUserName">User</span>
+              <span class="faculty-mini-badge hidden" id="currentUserRoleBadge">ADMIN</span>
+            </span>
+            <span class="user-handle" id="currentUserHandle">@user</span>
+          </span>
+        </div>
+
+        <div class="sync-pill" id="syncPill" title="Database sync status">
+          <span class="sync-dot"></span>
+          <span id="syncText">Connected</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="notesModeBtn" type="button" title="Open your private notes workspace">Use as Notes</button>
+        <button class="btn btn-ghost btn-sm" id="exportBtn" type="button" title="Export progress as JSON">Export</button>
+        <button class="btn btn-ghost btn-sm" id="customizeBtn" type="button" title="Customize your own challenge title, start date, and target days">Customize</button>
+        <button class="btn btn-ghost btn-sm hidden" id="settingsBtn" type="button" title="Challenge settings (Faculty only)">Settings</button>
+        <button class="btn btn-danger-ghost btn-sm" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </header>
+
+    <!-- View Tabs -->
+    <nav class="main-tabs" aria-label="Workspace views">
+      <button class="main-tab active" data-tab="tracker" id="tabTrackerBtn" type="button">
+        <span>My Challenges</span>
+      </button>
+      <button class="main-tab" data-tab="leaderboard" id="tabLeaderboardBtn" type="button">
+        <span>Leaderboard</span>
+        <span class="tab-count" id="communityCountBadge">0</span>
+      </button>
+      <button class="main-tab" data-tab="explore" id="tabExploreBtn" type="button">
+        <span>Explore</span>
+      </button>
+      <button class="main-tab hidden" data-tab="faculty" id="tabFacultyBtn" type="button">
+        <span>Faculty Dashboard</span>
+        <span class="tab-badge-faculty">ADMIN</span>
+      </button>
+    </nav>
+
+    <!-- Read-Only Banner -->
+    <div class="readonly-banner hidden" id="readonlyBanner" role="status">
+      <div class="readonly-info">
+        <span class="readonly-badge">READ-ONLY</span>
+        <span id="readonlyText">Viewing another participant's challenge progress.</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="exitReadonlyBtn" type="button">← Back</button>
+    </div>
+
+    <!-- TRACKER VIEW -->
+    <div id="trackerView" class="view-section">
+      <section id="challengeToolbar" class="challenge-toolbar" aria-label="Your challenges">
+        <div class="challenge-toolbar-copy">
+          <span class="section-eyebrow">YOUR CHALLENGES</span>
+          <strong>Choose what you're working on</strong>
+        </div>
+        <div class="challenge-toolbar-controls">
+          <select id="challengeSwitcher" class="input challenge-switcher" aria-label="Select active challenge"></select>
+          <button id="addChallengeBtn" class="btn btn-primary btn-sm" type="button">+ New Challenge</button>
+          <button id="historyChallengeBtn" class="btn btn-ghost btn-sm" type="button">History</button>
+          <button id="visibilityChallengeBtn" class="btn btn-ghost btn-sm" type="button">Make Private</button>
+          <button id="pauseChallengeBtn" class="btn btn-ghost btn-sm" type="button">Pause</button>
+          <button id="restartChallengeBtn" class="btn btn-ghost btn-sm" type="button">Restart</button>
+        </div>
+      </section>
+      <section class="hero-card">
+        <div class="progress-header">
+          <div>
+            <span class="section-eyebrow" id="progressOwnerLabel">Overall Challenge Progress</span>
+            <div class="progress-headline">
+              <span class="big-count" id="completedCount">0</span>
+              <span class="total-denom" id="totalDenomLabel">/ 111 days</span>
+              <span class="percent-pill" id="percentPill">0%</span>
+            </div>
+          </div>
+          <div class="legend" aria-label="Status legend">
+            <span class="legend-item"><span class="dot dot-solved"></span>Solved</span>
+            <span class="legend-item"><span class="dot dot-revised"></span>Revised</span>
+            <span class="legend-item"><span class="dot dot-pending"></span>Pending</span>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="111" aria-valuenow="0" id="progressTrack">
+          <div class="progress-seg seg-solved" id="barSolved" style="width: 0%"></div>
+          <div class="progress-seg seg-revised" id="barRevised" style="width: 0%"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-streak">
+            <span class="stat-label">Current Streak</span>
+            <div class="stat-value">
+              <span class="fire-icon" aria-hidden="true">🔥</span>
+              <span id="currentStreakVal">0</span>
+              <span class="stat-unit">days</span>
+            </div>
+            <span class="stat-hint" id="streakHint">Keep solving daily!</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Longest Streak</span>
+            <div class="stat-value">
+              <span id="longestStreakVal">0</span>
+              <span class="stat-unit">days</span>
+            </div>
+            <span class="stat-hint">Best consecutive run</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Solved</span>
+            <div class="stat-value text-solved">
+              <span id="solvedCountVal">0</span>
+            </div>
+            <span class="stat-hint">First-pass completed</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Revised</span>
+            <div class="stat-value text-revised">
+              <span id="revisedCountVal">0</span>
+            </div>
+            <span class="stat-hint"><span id="pendingCountVal">111</span> pending remaining</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="attemptHistoryPanel" class="panel attempt-history-panel hidden">
+        <div class="badge-gallery-heading"><div><span class="section-eyebrow">YOUR JOURNEY</span><h2>Previous Attempts</h2></div><button id="closeAttemptHistoryBtn" class="btn btn-ghost btn-sm" type="button">Close</button></div>
+        <div id="attemptHistoryList" class="attempt-history-list"></div>
+      </section>
+      <section id="badgeGalleryPanel" class="panel badge-gallery-panel">
+        <div class="badge-gallery-heading">
+          <div><span class="section-eyebrow">STREAK MILESTONES</span><h2>Your Achievement Collection</h2></div>
+          <span id="badgeProgressLabel" class="muted-text">0 badges unlocked</span>
+        </div>
+        <div id="badgeGallery" class="badge-gallery"></div>
+        <p id="nextBadgeHint" class="muted-text"></p>
+      </section>
+
+      <main class="workspace">
+        <section class="panel grid-panel">
+          <div class="toolbar">
+            <div class="filter-pills" role="tablist" aria-label="Filter days by status">
+              <button class="filter-pill active" data-filter="All" type="button">All</button>
+              <button class="filter-pill" data-filter="Solved" type="button">Solved</button>
+              <button class="filter-pill" data-filter="Revised" type="button">Revised</button>
+              <button class="filter-pill" data-filter="Pending" type="button">Pending</button>
+            </div>
+            <div class="search-wrap">
+              <input type="search" id="searchInput" class="input search-input" placeholder="Search day, problem, or topic..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="grid-meta">
+            <span id="gridSummaryText">Showing 111 days</span>
+            <button class="link-btn" id="jumpNextBtn" type="button">Jump to next pending →</button>
+          </div>
+
+          <div class="day-grid" id="dayGrid" role="grid" aria-label="Challenge progress grid"></div>
+        </section>
+
+        <aside class="panel editor-panel" id="editorPanel" aria-label="Daily problem editor">
+          <div class="editor-header">
+            <div>
+              <div class="day-badge-row">
+                <span class="day-mono-badge" id="editorDayBadge">DAY 001</span>
+                <span class="date-chip" id="editorTargetDate">2026-12-19</span>
+              </div>
+              <div class="status-pill-preview" id="editorStatusBadge">Pending</div>
+            </div>
+            <div class="nav-arrows">
+              <button class="icon-btn" id="prevDayBtn" type="button" title="Previous day" aria-label="Previous day">‹</button>
+              <button class="icon-btn" id="nextDayBtn" type="button" title="Next day" aria-label="Next day">›</button>
+            </div>
+          </div>
+
+          <form id="dayForm" class="editor-form">
+            <div class="field">
+              <label for="statusGroup">Status</label>
+              <div class="status-selector" id="statusGroup" role="radiogroup" aria-label="Problem status">
+                <button type="button" class="status-opt" data-status="Pending">
+                  <span class="dot dot-pending"></span>Pending
+                </button>
+                <button type="button" class="status-opt" data-status="Solved">
+                  <span class="dot dot-solved"></span>Solved
+                </button>
+                <button type="button" class="status-opt" data-status="Revised">
+                  <span class="dot dot-revised"></span>Revised
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="problemNameInput">Daily Goal / Task</label>
+              <input type="text" id="problemNameInput" class="input" maxlength="180" placeholder="What did you work on today?" />
+            </div>
+
+            <div class="field">
+              <label for="topicTagInput">Focus Area</label>
+              <input type="text" id="topicTagInput" class="input" maxlength="60" placeholder="e.g. Project planning, Strength training, Research..." />
+              <div class="field-hint">The main area you worked on today.</div>
+              <div class="chip-row" id="topicQuickChips"></div>
+            </div>
+
+            <div class="field">
+              <label for="subtopicInput">Specific Skill / Detail <span class="muted-inline">(optional)</span></label>
+              <input type="text" id="subtopicInput" class="input" maxlength="120" placeholder="Add a specific detail..." />
+            </div>
+
+            <div class="field">
+              <label for="learningTypeInput">Learning Type</label>
+              <select id="learningTypeInput" class="input">
+                <option value="">Choose how you worked</option>
+                <option value="Theory">Theory</option>
+                <option value="Practice">Practice</option>
+                <option value="Revision">Revision</option>
+                <option value="Project">Project</option>
+                <option value="Reading">Reading</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="tagsInput">Tags <span class="muted-inline">(optional, comma-separated)</span></label>
+              <input type="text" id="tagsInput" class="input" maxlength="320" placeholder="e.g. Practice, Difficult, Interview" />
+              <div class="field-hint">Use tags to classify your session. Add up to 10.</div>
+              <div class="chip-row" id="tagQuickChips"></div>
+            </div>
+
+            <div class="field">
+              <label for="solvedDateInput">Date Logged</label>
+              <input type="date" id="solvedDateInput" class="input" />
+            </div>
+
+            <div class="field">
+              <label for="notesInput">Learning Notes</label>
+              <textarea id="notesInput" class="input textarea" rows="4" maxlength="3000" placeholder="What did you learn?&#10;What was difficult or confusing?&#10;What should you revise or do next?"></textarea>
+              <div class="field-hint">Capture key ideas, mistakes, questions, edge cases, complexity, or your next step.</div>
+            </div>
+
+            <div class="editor-actions" id="editorActionsRow">
+              <button type="submit" class="btn btn-primary" id="saveDayBtn">Save Day</button>
+              <button type="button" class="btn btn-danger-ghost" id="resetDayBtn">Reset</button>
+            </div>
+            <p class="save-meta" id="lastUpdatedMeta"></p>
+          </form>
+        </aside>
+      </main>
+
+      <section class="panel topics-panel">
+        <div class="topics-header">
+          <h2>Topic-wise Breakdown</h2>
+          <span class="muted-text" id="topicCountMeta">Completed sessions grouped by topic</span>
+        </div>
+        <div class="topics-list" id="topicsList">
+          <p class="empty-topics">Log problems with topics to see your breakdown here.</p>
+        </div>
+        <div class="topics-header tag-breakdown-header">
+          <h3>Tag-wise Breakdown</h3>
+          <span class="muted-text" id="tagCountMeta">Completed sessions grouped by tag</span>
+        </div>
+        <div class="topics-list" id="tagsBreakdownList">
+          <p class="empty-topics">Add tags to your learning sessions to see this breakdown.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- LEADERBOARD VIEW (STUDENTS ONLY) -->
+    <section id="leaderboardView" class="view-section hidden">
+      <div class="panel leaderboard-panel">
+        <div class="leaderboard-header">
+          <div>
+            <h2 id="leaderboardTitle">Your Category Leaderboard</h2>
+            <p class="subtitle" id="leaderboardSubtitle">Compete with people working toward the same kind of goals.</p>
+          </div>
+          <div class="leaderboard-actions">
+            <div class="field hidden" id="adminLeaderboardFilters" style="min-width: 190px; margin: 0;">
+              <select id="adminLbCategory" class="input" aria-label="Filter leaderboard by category">
+<option value="all">All public categories</option>
+<option value="Career & Professional Growth">Career & Professional Growth</option>
+<option value="Work & Job Performance">Work & Job Performance</option>
+<option value="Education & Study">Education & Study</option>
+<option value="Projects & Portfolio">Projects & Portfolio</option>
+<option value="Programming & Software Development">Programming & Software Development</option>
+<option value="AI, Data & Automation">AI, Data & Automation</option>
+<option value="Cybersecurity & IT">Cybersecurity & IT</option>
+<option value="Business & Entrepreneurship">Business & Entrepreneurship</option>
+<option value="Freelancing & Client Work">Freelancing & Client Work</option>
+<option value="Job Search & Interview Preparation">Job Search & Interview Preparation</option>
+<option value="Research & Innovation">Research & Innovation</option>
+<option value="Fitness & Strength Training">Fitness & Strength Training</option>
+<option value="Health & Wellness">Health & Wellness</option>
+<option value="Nutrition & Meal Planning">Nutrition & Meal Planning</option>
+<option value="Personal Development">Personal Development</option>
+<option value="Productivity & Habit Building">Productivity & Habit Building</option>
+<option value="Reading & Knowledge">Reading & Knowledge</option>
+<option value="Writing & Communication">Writing & Communication</option>
+<option value="Finance & Budgeting">Finance & Budgeting</option>
+<option value="Design & Creative Arts">Design & Creative Arts</option>
+<option value="Content Creation & Media">Content Creation & Media</option>
+<option value="Music & Performing Arts">Music & Performing Arts</option>
+<option value="Language Learning">Language Learning</option>
+<option value="Community & Volunteering">Community & Volunteering</option>
+<option value="Home & Life Management">Home & Life Management</option>
+<option value="Mindfulness & Wellbeing">Mindfulness & Wellbeing</option>
+              </select>
+            </div>
+            <div class="field hidden" id="adminLeaderboardDurationWrap" style="min-width: 130px; margin: 0;">
+              <select id="adminLbDuration" class="input" aria-label="Filter leaderboard by duration">
+                <option value="all">All durations</option>
+                <option value="1">1 days</option><option value="3">3 days</option><option value="5">5 days</option><option value="7">7 days</option><option value="10">10 days</option><option value="14">14 days</option><option value="15">15 days</option><option value="21">21 days</option><option value="30">30 days</option><option value="45">45 days</option><option value="60">60 days</option><option value="75">75 days</option><option value="90">90 days</option><option value="100">100 days</option><option value="111">111 days</option><option value="120">120 days</option><option value="150">150 days</option><option value="180">180 days</option><option value="200">200 days</option><option value="240">240 days</option><option value="270">270 days</option><option value="300">300 days</option><option value="330">330 days</option><option value="365">365 days</option>
+              </select>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="refreshLeaderboardBtn" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <div class="leaderboard-table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th class="col-rank">Rank</th>
+                <th>Participant</th>
+                <th>Completed</th>
+                <th>Progress</th>
+                <th>Streak</th>
+                <th class="col-action"></th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr>
+                <td colspan="6" class="empty-topics" style="padding: 20px; text-align: center;">Loading student leaderboard...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination-bar" id="leaderboardPagination">
+          <span class="muted-text" id="lbPageInfo">Page 1 of 1</span>
+          <div class="pagination-btns">
+            <button class="btn btn-ghost btn-sm" id="lbPrevBtn" type="button" disabled>← Prev</button>
+            <button class="btn btn-ghost btn-sm" id="lbNextBtn" type="button" disabled>Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLIC CHALLENGE DISCOVERY -->
+    <section id="exploreView" class="view-section hidden">
+      <div class="panel explore-panel">
+        <div class="leaderboard-header">
+          <div>
+            <h2>What Is The World Working On?</h2>
+            <p class="subtitle">Explore public challenges, discover goals, and find your next inspiration.</p>
+          </div>
+        </div>
+        <div class="explore-filters">
+          <div class="field"><label for="exploreCategory">Main Category</label><select id="exploreCategory" class="input"><option value="all">All Categories</option></select></div>
+          <div class="field"><label for="exploreDuration">Duration</label><select id="exploreDuration" class="input"><option value="all">All Durations · Discovery</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="21">21 days</option><option value="30">30 days</option><option value="45">45 days</option><option value="60">60 days</option><option value="75">75 days</option><option value="90">90 days</option><option value="100">100 days</option><option value="111">111 days</option><option value="120">120 days</option><option value="150">150 days</option><option value="180">180 days</option><option value="200">200 days</option><option value="240">240 days</option><option value="270">270 days</option><option value="300">300 days</option><option value="330">330 days</option><option value="365">365 days</option></select></div>
+          <div class="field"><label for="exploreSubcategory">Subcategory</label><select id="exploreSubcategory" class="input"><option value="">All subcategories</option></select></div>
+        </div>
+        <p id="exploreMessage" class="muted-text"></p>
+        <div id="exploreCategoryGrid" class="explore-category-grid"></div>
+        <div id="exploreChallengeList" class="explore-challenge-list"></div>
+      </div>
+    </section>
+
+    <!-- FACULTY DASHBOARD VIEW (ROLE-PROTECTED) -->
+    <section id="facultyView" class="view-section hidden">
+      <div class="panel faculty-panel">
+        <div class="leaderboard-header">
+          <div>
+            <div class="faculty-title-row">
+              <h2>Faculty Control Panel</h2>
+              <span class="faculty-mini-badge">PROTECTED</span>
+            </div>
+            <p class="subtitle" id="facultyPaceHint">Monitor student progress, add or remove accounts, manage admin emails, and export the full class report.</p>
+          </div>
+          <div class="leaderboard-actions">
+            <button class="btn btn-ghost btn-sm" id="refreshFacultyBtn" type="button">Refresh</button>
+            <button class="btn btn-ghost btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+            <button class="btn btn-primary btn-sm" id="openAddStudentBtn" type="button">+ Add Student</button>
+          </div>
+        </div>
+
+        <!-- Faculty KPIs -->
+        <div class="stats-grid faculty-kpis">
+          <div class="stat-card">
+            <span class="stat-label">Total Students</span>
+            <div class="stat-value"><span id="facTotalCount">0</span></div>
+            <span class="stat-hint">Excluding admins</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Active</span>
+            <div class="stat-value text-solved"><span id="facActiveCount">0</span></div>
+            <span class="stat-hint">Logged within 3 days</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Behind Schedule</span>
+            <div class="stat-value text-revised"><span id="facBehindCount">0</span></div>
+            <span class="stat-hint">Below daily pace</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Inactive</span>
+            <div class="stat-value text-danger"><span id="facInactiveCount">0</span></div>
+            <span class="stat-hint">No logs or 3d+ idle</span>
+          </div>
+        </div>
+
+        <!-- Faculty Filter & Search -->
+        <div class="toolbar" style="margin-top: 18px;">
+          <div class="filter-pills" role="tablist" aria-label="Filter students">
+            <button class="fac-filter-pill active" data-fac-filter="All" type="button">All</button>
+            <button class="fac-filter-pill" data-fac-filter="Active" type="button">Active</button>
+            <button class="fac-filter-pill" data-fac-filter="Behind Schedule" type="button">Behind Schedule</button>
+            <button class="fac-filter-pill" data-fac-filter="Inactive" type="button">Inactive</button>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="facultySearchInput" class="input search-input" placeholder="Search name, roll no, or username..." autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Student Tracking Table -->
+        <div class="leaderboard-table-wrap">
+          <table class="leaderboard-table faculty-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Roll No / Username</th>
+                <th>S / R / P</th>
+                <th>Completion</th>
+                <th>Streak</th>
+                <th>Last Active</th>
+                <th>Status</th>
+                <th class="col-fac-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="facultyTableBody">
+              <tr>
+                <td colspan="8" class="empty-topics" style="padding: 20px; text-align: center;">Loading class roster...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination-bar" id="facultyPagination">
+          <span class="muted-text" id="facPageInfo">Page 1 of 1</span>
+          <div class="pagination-btns">
+            <button class="btn btn-ghost btn-sm" id="facPrevBtn" type="button" disabled>← Prev</button>
+            <button class="btn btn-ghost btn-sm" id="facNextBtn" type="button" disabled>Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configurable Admin Email Allowlist -->
+      <div class="panel admin-allowlist-panel">
+        <div class="topics-header">
+          <div>
+            <h2>Admin / Faculty Email Allowlist</h2>
+            <p class="subtitle">Faculty access is granted only after the invited email owner verifies their mailbox with a one-time code. An email address or pre-existing account alone never grants privileges.</p>
+          </div>
+        </div>
+        <form id="addAdminEmailForm" class="admin-email-form">
+          <input type="email" id="newAdminEmailInput" class="input" placeholder="faculty@example.com" required />
+          <button type="submit" class="btn btn-primary btn-sm">+ Invite Faculty Email</button>
+        </form>
+        <div id="adminEmailList" class="admin-email-list"></div>
+      </div>
+    </section>
+  <section id="notesWorkspace" class="notes-workspace hidden" aria-label="Personal Notes workspace">
+    <header class="notes-topbar">
+      <div class="notes-brand"><span class="notes-brand-mark" aria-hidden="true">N</span><div><span class="section-eyebrow">PRIVATE WORKSPACE</span><h1>Notes & Daily Plans</h1><p>Your thoughts, tasks and daily history — in one place.</p></div></div>
+      <button type="button" id="notesBackBtn" class="btn btn-ghost">← Back to Challenges</button>
+    </header>
+    <div class="notes-layout">
+      <aside class="notes-sidebar glass-surface">
+        <div class="notes-calendar-head"><div><span class="section-eyebrow">YOUR CALENDAR</span><h2 id="notesMonthLabel">Month</h2></div><div class="notes-month-actions"><button type="button" id="notesPrevMonth" class="icon-btn" aria-label="Previous month">‹</button><button type="button" id="notesNextMonth" class="icon-btn" aria-label="Next month">›</button></div></div>
+        <div class="notes-calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div id="notesCalendarDays" class="notes-calendar-grid" aria-label="Choose a date"></div>
+        <div class="notes-selected-date"><span class="section-eyebrow">SELECTED DAY</span><strong id="notesSelectedDateLabel">Today</strong><span id="notesDayCount">No notes yet</span></div>
+        <div class="notes-list-head"><h3>Daily Notes</h3><button type="button" id="notesNewBtn" class="btn btn-primary btn-sm">+ New note</button></div>
+        <label class="notes-search-label" for="notesSearchInput">Search notes</label><input id="notesSearchInput" class="input" type="search" placeholder="Search title or text..." />
+        <div id="notesList" class="notes-list" aria-live="polite"><p class="notes-empty">Choose a date to see your notes.</p></div>
+      </aside>
+      <main class="notes-editor glass-surface">
+        <div class="notes-editor-head"><div><span class="section-eyebrow">NOTE EDITOR</span><h2 id="notesEditorDate">Select a date</h2><p id="notesSaveStatus" class="notes-save-status" aria-live="polite">Your notes are private to your account.</p></div><button type="button" id="notesDeleteBtn" class="btn btn-danger-ghost btn-sm hidden">Delete note</button></div>
+        <form id="notesEditorForm" class="notes-form">
+          <div class="field"><label for="notesTitleInput">Title</label><input id="notesTitleInput" class="input notes-title-input" maxlength="200" placeholder="Give this note a title..." /></div>
+          <div class="field"><label for="notesContentInput">Your notes</label><textarea id="notesContentInput" class="input notes-content-input" placeholder="Write freely. Capture ideas, reflections, plans, meeting notes or anything worth remembering..." spellcheck="true"></textarea><span class="field-hint">Long-form writing is supported. Notes are saved to your private account when you choose Save.</span></div>
+          <section class="notes-tasks-section">
+            <div class="notes-tasks-head"><div><span class="section-eyebrow">DAILY ACTIONS</span><h3>Checklist</h3></div><button type="button" id="notesAddTaskBtn" class="btn btn-ghost btn-sm">+ Add task</button></div>
+            <div class="notes-task-toolbar"><label for="notesTaskFilter">Filter tasks</label><select id="notesTaskFilter" class="input"><option value="all">All tasks</option><option value="must_do">Must Do</option><option value="moderate">Moderate</option><option value="can_do">Can Do</option><option value="completed">Completed</option><option value="pending">Not completed</option></select></div>
+            <div id="notesTasksList" class="notes-tasks-list"><p class="notes-empty">Add a task to start your checklist.</p></div>
+          </section>
+          <div class="notes-editor-actions"><span id="notesDirtyHint" class="notes-dirty-hint">All changes saved</span><button type="submit" id="notesSaveBtn" class="btn btn-primary">Save note</button></div>
+          <p id="notesError" class="form-error hidden" role="alert"></p>
+        </form>
+      </main>
+    </div>
+  </section>
+  </div>
+
+  <!-- Add Student Modal (Faculty Only) -->
+  <div class="modal-backdrop hidden" id="addStudentModal" role="dialog" aria-modal="true" aria-labelledby="addStudentTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="addStudentTitle">Add Student Account</h3>
+        <button class="icon-btn" id="closeAddStudentBtn" type="button" aria-label="Close add student dialog">×</button>
+      </div>
+      <form id="addStudentForm" class="editor-form">
+        <div class="field">
+          <label for="facNewName">Student Full Name</label>
+          <input type="text" id="facNewName" class="input" maxlength="60" placeholder="e.g. Priya Verma" required />
+        </div>
+        <div class="field">
+          <label for="facNewRollNo">Roll No / Student ID</label>
+          <input type="text" id="facNewRollNo" class="input" maxlength="32" placeholder="e.g. 24CSE019" required />
+        </div>
+        <div class="field">
+          <label for="facNewUsername">Username</label>
+          <input type="text" id="facNewUsername" class="input" maxlength="32" placeholder="e.g. priya_v" required />
+        </div>
+        <div class="field">
+          <label for="facNewEmail">Email Address</label>
+          <input type="email" id="facNewEmail" class="input" placeholder="student@example.com" required />
+        </div>
+        <div class="field">
+          <label for="facNewPassword">Temporary Password <span class="muted-inline">(min 8 chars)</span></label>
+          <input type="password" id="facNewPassword" class="input" minlength="8" maxlength="128" placeholder="Temporary password" required />
+        </div>
+        <p class="form-error hidden" id="addStudentError"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelAddStudentBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitAddStudentBtn">Add Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Per-User Challenge Customization Modal -->
+  <div class="modal-backdrop hidden" id="customizeModal" role="dialog" aria-modal="true" aria-labelledby="customizeModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="customizeModalTitle">Customize My Challenge</h3>
+        <button class="icon-btn" id="closeCustomizeBtn" type="button" aria-label="Close customization dialog">×</button>
+      </div>
+      <form id="customizeForm" class="editor-form">
+        <p class="muted-text" style="margin: 0;">
+          These settings apply <strong>only to your own tracker</strong> — they never change anyone else's progress or faculty settings.
+        </p>
+        <div class="field">
+          <label for="prefCustomTitle">Custom Tracker Title <span class="muted-inline">(optional)</span></label>
+          <input type="text" id="prefCustomTitle" class="input" maxlength="100" placeholder="e.g. My 30-Day Learning Challenge" />
+        </div>
+        <div class="field">
+          <label for="prefStartDate">My Start Date (Day 1)</label>
+          <input type="date" id="prefStartDate" class="input" required />
+        </div>
+        <div class="field">
+          <label for="prefTargetDays">Challenge Duration</label>
+          <select id="prefTargetDays" class="input" required>
+            <option value="1">1 days</option>
+            <option value="3">3 days</option>
+            <option value="5">5 days</option>
+            <option value="7">7 days</option>
+            <option value="10">10 days</option>
+            <option value="14">14 days</option>
+            <option value="15">15 days</option>
+            <option value="21">21 days</option>
+            <option value="30">30 days</option>
+            <option value="45">45 days</option>
+            <option value="60">60 days</option>
+            <option value="75">75 days</option>
+            <option value="90">90 days</option>
+            <option value="100">100 days</option>
+            <option value="111">111 days</option>
+            <option value="120">120 days</option>
+            <option value="150">150 days</option>
+            <option value="180">180 days</option>
+            <option value="200">200 days</option>
+            <option value="240">240 days</option>
+            <option value="270">270 days</option>
+            <option value="300">300 days</option>
+            <option value="330">330 days</option>
+            <option value="365">365 days</option>
+          </select>
+        </div>
+        <p class="form-error hidden" id="customizeError"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelCustomizeBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveCustomizeBtn">Save My Setup</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Faculty Only) -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Challenge Settings</h3>
+        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="Close settings">×</button>
+      </div>
+      <form id="settingsForm" class="editor-form">
+        <div class="field">
+          <label for="settingTitle">Challenge Title</label>
+          <input type="text" id="settingTitle" class="input" maxlength="100" required />
+        </div>
+        <div class="field">
+          <label for="settingSubtitle">Subtitle</label>
+          <input type="text" id="settingSubtitle" class="input" maxlength="140" />
+        </div>
+        <div class="field">
+          <label for="settingStartDate">Start Date (Day 1)</label>
+          <input type="date" id="settingStartDate" class="input" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelSettingsBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Issue Student Reset Link Modal (Faculty Only) -->
+  <div class="modal-backdrop hidden" id="resetLinkModal" role="dialog" aria-modal="true" aria-labelledby="resetLinkModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="resetLinkModalTitle">Temporary Password Reset Link</h3>
+        <button class="icon-btn" id="closeResetLinkBtn" type="button" aria-label="Close reset link dialog">×</button>
+      </div>
+      <div class="editor-form">
+        <p class="muted-text" id="resetLinkMeta" style="margin: 0;"></p>
+        <p class="form-success hidden" id="resetLinkEmailStatus"></p>
+        <div class="field">
+          <label for="resetLinkUrlInput">Single-use reset link <span class="muted-inline">(expires in 30 min)</span></label>
+          <div class="reset-link-box">
+            <input type="text" id="resetLinkUrlInput" class="input" readonly />
+            <button type="button" class="btn btn-primary btn-sm" id="copyResetLinkBtn">Copy</button>
+          </div>
+        </div>
+        <p class="muted-text" style="margin: 0; font-size: 0.75rem;">
+          Opening this link lets the student set a new password and automatically signs out all of their previous sessions.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="doneResetLinkBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/topic-catalog.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/notes.js" defer></script>
+  <script src="/pwa.js" defer></script>
+</body>
+</html>
