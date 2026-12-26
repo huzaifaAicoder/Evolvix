@@ -37,6 +37,7 @@ seed.sql      Minimal starter/demo data
 
 ## Engineering documentation
 
+- [Beginner-friendly technical audit](docs/learning/technical-audit-guide.md)
 - [Architecture overview](docs/architecture/overview.md)
 - [Security review notes](docs/security/security-review.md)
 - [Database migration guide](docs/development/database-migrations.md)
