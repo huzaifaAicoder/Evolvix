@@ -53,6 +53,8 @@ export default async function (req, res) {
     if (!challenge) return res.status(404).json({ error: 'Challenge not found.' });
     const total = clampTargetDays(challenge.target_days);
     const attemptNumber = Number(challenge.current_attempt || 1);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: challenge.timezone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const expectedDay = expectedChallengeDay(challenge.start_date, challenge.timezone);
 
     if (req.method === 'GET') {
       const result = await db.query(
@@ -70,6 +72,8 @@ export default async function (req, res) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const dayNumber = Number(body.day_number || req.query?.day_number);
     if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > total || dayNumber > MAX_TARGET_DAYS) return res.status(400).json({ error: 'Day number is outside this challenge.' });
+    if (dayNumber > expectedDay) return res.status(409).json({ error: `Day ${dayNumber} is not available yet. Today is Day ${expectedDay} of this challenge.` });
+    if (req.method === 'DELETE' && dayNumber < expectedDay) return res.status(409).json({ error: 'Past challenge days are locked to preserve your progress history.' });
 
     const writes = [];
     if (req.method === 'DELETE') {
@@ -91,9 +95,26 @@ export default async function (req, res) {
       const tags = Array.isArray(body.tags) ? [...new Set(body.tags.filter(tag => typeof tag === 'string').map(tag => tag.trim().replace(/^#/, '').slice(0, 32)).filter(Boolean))].slice(0, 10) : [];
       const status = VALID_STATUSES.includes(body.status) ? body.status : 'Pending';
       const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 3000) : '';
-      let solvedDate = cleanDate(body.solved_date);
-      if (!solvedDate && status !== 'Pending') solvedDate = new Date().toISOString().slice(0, 10);
-      if (status === 'Pending' && !body.solved_date) solvedDate = null;
+      const priorRes = await db.query(
+        'SELECT status, solved_date FROM challenge_days WHERE challenge_id = $1 AND user_id = $2 AND attempt_number = $3 AND day_number = $4 LIMIT 1',
+        [challengeId, userId, attemptNumber, dayNumber]
+      );
+      const prior = priorRes.rows?.[0] || null;
+      if (dayNumber > expectedDay) {
+        return res.status(409).json({ error: `Day ${dayNumber} is not available yet. Today is Day ${expectedDay} of this challenge.` });
+      }
+      if (dayNumber < expectedDay && (status === 'Solved' || status === 'Revised') && (!prior || !['Solved', 'Revised'].includes(prior.status))) {
+        return res.status(409).json({ error: 'Past days cannot be newly marked complete. Please record your progress on its actual challenge day.' });
+      }
+      if (dayNumber < expectedDay && prior && status !== prior.status) {
+        return res.status(409).json({ error: 'The completion status of a past day is locked to preserve an honest progress history.' });
+      }
+      let solvedDate = null;
+      if (status === 'Solved' || status === 'Revised') {
+        solvedDate = dayNumber < expectedDay && prior?.solved_date
+          ? String(prior.solved_date).slice(0, 10)
+          : today;
+      }
       const values = [challengeId, userId, attemptNumber, dayNumber, problemName, topicTag, subtopic, learningType, JSON.stringify(tags), status, notes, solvedDate];
       writes.push({
         sql: `INSERT INTO challenge_days

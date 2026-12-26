@@ -36,6 +36,14 @@ async function getUserTargetDays(userId) {
   return row ? clampTargetDays(row.target_days) : TOTAL_DAYS;
 }
 
+function challengeDayToday(startDate, timezone) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const [sy, sm, sd] = String(startDate || today).slice(0, 10).split('-').map(Number);
+  const [ty, tm, td] = today.split('-').map(Number);
+  if (!sy || !sm || !sd || !ty || !tm || !td) return 1;
+  return Math.max(1, Math.floor((Date.UTC(ty, tm - 1, td) - Date.UTC(sy, sm - 1, sd)) / 86400000) + 1);
+}
+
 export default async function (req, res) {
   const dayNumber = parseDayNumber(req.params.day);
   if (!dayNumber) {
@@ -54,6 +62,15 @@ export default async function (req, res) {
     // STRICT PRIVACY: writes are ALWAYS scoped to the authenticated session user
     const userId = Number(actor.id);
     const targetDays = await getUserTargetDays(userId);
+    const activeChallengeRes = await db.query(
+      "SELECT start_date, timezone FROM user_challenges WHERE user_id = $1 AND status = 'active' ORDER BY created_at DESC LIMIT 1",
+      [userId]
+    );
+    const legacyPrefsRes = activeChallengeRes.rows?.[0] ? null : await db.query(
+      'SELECT start_date FROM user_challenge_prefs WHERE user_id = $1 LIMIT 1', [userId]
+    );
+    const challengeClock = activeChallengeRes.rows?.[0] || { start_date: legacyPrefsRes?.rows?.[0]?.start_date || '2026-12-19', timezone: 'UTC' };
+    const currentChallengeDay = challengeDayToday(challengeClock.start_date, challengeClock.timezone);
 
     if (req.method === 'PUT' || req.method === 'DELETE') {
       const allowed = await enforceRateLimit(db, req, res, {
@@ -67,6 +84,12 @@ export default async function (req, res) {
       return res.status(400).json({
         error: `Day ${dayNumber} exceeds your configured target of ${targetDays} days.`,
       });
+    }
+    if (req.method !== 'GET' && dayNumber > currentChallengeDay) {
+      return res.status(409).json({ error: `Day ${dayNumber} is not available yet. Today is Day ${currentChallengeDay} of this challenge.` });
+    }
+    if (req.method === 'DELETE' && dayNumber < currentChallengeDay) {
+      return res.status(409).json({ error: 'Past challenge days are locked to preserve your progress history.' });
     }
 
     if (req.method === 'GET') {
@@ -128,14 +151,24 @@ export default async function (req, res) {
       const status = VALID_STATUSES.includes(body.status)
         ? body.status
         : 'Pending';
+      const priorRes = await db.query(
+        'SELECT status, solved_date FROM dsa_days WHERE user_id = $1 AND day_number = $2 LIMIT 1',
+        [userId, dayNumber]
+      );
+      const prior = priorRes.rows?.[0] || null;
+      if (dayNumber < currentChallengeDay && (status === 'Solved' || status === 'Revised') && (!prior || !['Solved', 'Revised'].includes(prior.status))) {
+        return res.status(409).json({ error: 'Past days cannot be newly marked complete. Please record your progress on its actual challenge day.' });
+      }
+      if (dayNumber < currentChallengeDay && prior && status !== prior.status) {
+        return res.status(409).json({ error: 'The completion status of a past day is locked to preserve an honest progress history.' });
+      }
       const notes =
         typeof body.notes === 'string' ? body.notes.trim().slice(0, 3000) : '';
-      let solvedDate = sanitizeDate(body.solved_date);
-      if (!solvedDate && (status === 'Solved' || status === 'Revised')) {
-        solvedDate = new Date().toISOString().slice(0, 10);
-      }
-      if (status === 'Pending' && !body.solved_date) {
-        solvedDate = null;
+      let solvedDate = null;
+      if (status === 'Solved' || status === 'Revised') {
+        solvedDate = dayNumber < currentChallengeDay && prior?.solved_date
+          ? String(prior.solved_date).slice(0, 10)
+          : new Intl.DateTimeFormat('en-CA', { timeZone: challengeClock.timezone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       }
 
       const upsertRes = await db.query(
